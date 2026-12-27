@@ -1,0 +1,241 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Zippto Night Owl Analytics Report</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;max-width:960px;margin:28px auto;line-height:1.45;color:#111827;}
+h1{color:#0F172A;border-bottom:2px solid #4F46E5;padding-bottom:6px;}h2{color:#1E3A8A;margin-top:26px;}h3{color:#334155;}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12.5px;}th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:left;vertical-align:top;}
+th{background:#0F172A;color:#FFFFFF;}tr:nth-child(even){background:#F8FAFC;}
+pre{background:#F1F5F9;border:1px solid #CBD5E1;padding:10px;font-size:11.5px;white-space:pre-wrap;}
+.callout{background:#EEF2FF;border-left:4px solid #4F46E5;padding:10px 14px;margin:12px 0;}</style></head><body>
+<h1>Zippto Night Owl Analytics — Complete Executive Report &amp; CFO Memo</h1>
+<p><strong>Dataset:</strong> zippto_night_owl_v1.1 (16 Weeks: 03 Aug – 22 Nov 2026; Night Launch: 28 Sep 2026) | <strong>Stack:</strong> Python, DuckDB SQL, Pandas, SciPy, Statsmodels, Plotly, Streamlit</p>
+<h2>M6. Executive CFO Memorandum (1-Page Decision Summary)</h2>
+<div class='callout'><strong>Executive Decision: STOP free night delivery immediately and RESTRUCTURE Night Owl to Bengaluru and Mumbai only.</strong> Night Owl loses <strong>INR 21.52 per order (-INR 631,513.43 total)</strong> across 29,343 night orders, vs +INR 97.17/order daytime. Restoring the INR 25 fee cuts store-night break-even from 47.2 to <strong>37.1 orders</strong>, making Bengaluru (45.0) and Mumbai (40.1) profitable immediately while pausing Hyderabad and Gurugram.</div>
+<p><strong>Three Strongest Evidence Pillars:</strong> (1) Negative Night Unit Economics (-INR 21.52/order baseline; -INR 24.36 to -INR 34.44 refund-adjusted); (2) Free-delivery experiment failed commercially (+14.85% pooled lift decayed to -0.03% by W16, flat conversion p=0.377, -30.96% CM/user); (3) City polarization (Hyderabad -INR 52.14/order &amp; Gurugram -INR 50.65/order drive 83.8% of night losses).</p>
+<p><strong>Risks &amp; Next Steps:</strong> Higher night refund rate (2.72% vs 1.81% day), ~15% volume elasticity when ending free delivery, and maintaining &gt;75% night SLA. Action: end free delivery, pause HYD/GUR, test INR 599 MOV threshold in BLR/MUM.</p>
+<h2>M1. Data Quality &amp; Cleaning Audit</h2>
+<p>Audited 340,249 raw order rows with 100% row conservation down to 316,981 delivered orders. Critically, every -R refund row is stamped +6.0 hours after its parent order, requiring parent-order join attribution.</p>
+<table><thead><tr><th>metric</th><th>value</th><th>notes</th></tr></thead><tbody><tr><td>Raw order rows (orders.csv)</td><td>340249</td><td>Total rows ingested from raw orders file before cleaning.</td></tr><tr><td>Raw UTC timestamp rows (legacy_pos)</td><td>102224</td><td>Rows stamped in ISO-8601 UTC (&#x27;Z&#x27;) requiring +05:30 IST conversion.</td></tr><tr><td>Raw IST timestamp rows (app)</td><td>238025</td><td>Rows already stamped in IST.</td></tr><tr><td>City spelling corrections applied</td><td>102359</td><td>Standardized Bombay/mumbai-&gt;Mumbai, Bangalore/BLR/bengaluru-&gt;Bengaluru, Gurgaon/gurugram-&gt;Gurugram, Hyd/hyderabad-&gt;Hyderabad.</td></tr><tr><td>Exact identical raw duplicates</td><td>1133</td><td>Rows identical across all 15 raw columns before timestamp/city normalization.</td></tr><tr><td>Duplicate order_id rows removed (total)</td><td>3702</td><td>Total duplicate order_id rows across raw dataset after UTC-&gt;IST &amp; city standardization (3,461 delivered + 101 cancelled + 123 refund + 17 test).</td></tr><tr><td>Duplicate order_id rows removed (non-test)</td><td>3685</td><td>Non-test duplicate order_id rows across delivered, cancelled, and refund statuses.</td></tr><tr><td>Test order rows removed (raw)</td><td>917</td><td>Rows flagged is_test=True (C_TEST_QA synthetic QA traffic).</td></tr><tr><td>Test orders removed (unique order_id)</td><td>900</td><td>Unique test order IDs excluded from analytics.</td></tr><tr><td>Refund rows identified (raw)</td><td>10128</td><td>Negative GMV refund transactions (-R suffix).</td></tr><tr><td>Refund transactions cleaned (unique)</td><td>10005</td><td>Deduplicated refund rows linked 100% to delivered parent orders.</td></tr><tr><td>Cancelled orders excluded (raw)</td><td>8793</td><td>Orders with status=CANCELLED excluded from delivered metrics.</td></tr><tr><td>Cancelled orders excluded (cleaned)</td><td>8661</td><td>Unique non-test cancelled orders excluded.</td></tr><tr><td>Invalid non-refund GMV &lt;= 0</td><td>0</td><td>Validated zero invalid positive-order GMV records.</td></tr><tr><td>Invalid discounts &lt; 0</td><td>0</td><td>Validated zero negative discount values.</td></tr><tr><td>Invalid delivery fees &lt; 0</td><td>0</td><td>Validated zero negative delivery fees.</td></tr><tr><td>Invalid refund GMV &gt;= 0</td><td>0</td><td>Validated all refund GMV rows are strictly negative.</td></tr><tr><td>Missing delivered_minutes on delivered</td><td>0</td><td>Validated zero missing delivery times on delivered orders.</td></tr><tr><td>Unmatched refund parent orders</td><td>0</td><td>Verified every refund maps to a valid delivered parent order.</td></tr><tr><td>Final cleaned delivered orders (16 weeks)</td><td>316981</td><td>Final analytical order table across Weeks 1-16.</td></tr><tr><td>Cleaned delivered day orders (since launch)</td><td>144383</td><td>Delivered orders placed 04:00-23:59 IST from 2026-09-28 onwards.</td></tr><tr><td>Cleaned delivered night orders (since launch)</td><td>29343</td><td>Delivered orders placed 00:00-03:59 IST from 2026-09-28 onwards.</td></tr><tr><td>Night store-nights evaluated (since launch)</td><td>896</td><td>16 night-enabled stores x 56 launch nights.</td></tr></tbody></table>
+<h2>M2. Unit Economics &amp; Break-Even Analysis</h2>
+<h3>Day vs Night P&amp;L Since Launch</h3>
+<table><thead><tr><th>day_or_night</th><th>orders</th><th>gross_gmv</th><th>discounts</th><th>net_revenue</th><th>rider_cost</th><th>packaging_cost</th><th>night_store_cost</th><th>contribution_margin</th><th>cm_per_order</th></tr></thead><tbody><tr><td>Day</td><td>144383</td><td>83063651.18</td><td>1693106.82</td><td>20067264.76</td><td>5026270.0</td><td>1010681.0</td><td>0.0</td><td>14030313.76</td><td>97.17</td></tr><tr><td>Night</td><td>29343</td><td>13940154.26</td><td>318078.94</td><td>3336581.57</td><td>1701894.0</td><td>205401.0</td><td>2060800.0</td><td>-631513.43</td><td>-21.52</td></tr></tbody></table>
+<h3>Unit Economics by Hour Band (IST)</h3>
+<table><thead><tr><th>hour_band</th><th>orders</th><th>net_revenue</th><th>rider_cost</th><th>packaging_cost</th><th>night_store_cost</th><th>contribution_margin</th><th>cm_per_order</th></tr></thead><tbody><tr><td>00:00-03:59 (Night)</td><td>29343</td><td>3336581.57</td><td>1701894.0</td><td>205401.0</td><td>2060800.0</td><td>-631513.43</td><td>-21.52</td></tr><tr><td>04:00-07:59 (Early Morning)</td><td>4329</td><td>603655.57</td><td>147186.0</td><td>30303.0</td><td>0.0</td><td>426166.57</td><td>98.44</td></tr><tr><td>08:00-11:59 (Morning)</td><td>26216</td><td>3630302.75</td><td>891344.0</td><td>183512.0</td><td>0.0</td><td>2555446.75</td><td>97.48</td></tr><tr><td>12:00-15:59 (Afternoon)</td><td>30504</td><td>4266858.23</td><td>1037136.0</td><td>213528.0</td><td>0.0</td><td>3016194.23</td><td>98.88</td></tr><tr><td>16:00-19:59 (Evening)</td><td>43957</td><td>6087051.47</td><td>1494538.0</td><td>307699.0</td><td>0.0</td><td>4284814.47</td><td>97.48</td></tr><tr><td>20:00-23:59 (Late Evening)</td><td>39377</td><td>5479396.74</td><td>1456066.0</td><td>275639.0</td><td>0.0</td><td>3747691.74</td><td>95.17</td></tr></tbody></table>
+<h3>Night Unit Economics by City</h3>
+<table><thead><tr><th>city</th><th>orders</th><th>store_nights</th><th>net_revenue</th><th>rider_cost</th><th>packaging_cost</th><th>night_store_cost</th><th>contribution_margin</th><th>cm_per_order</th></tr></thead><tbody><tr><td>Bengaluru</td><td>10070</td><td>224</td><td>1151934.28</td><td>584060.0</td><td>70490.0</td><td>515200.0</td><td>-17815.72</td><td>-1.77</td></tr><tr><td>Gurugram</td><td>5239</td><td>224</td><td>590355.05</td><td>303862.0</td><td>36673.0</td><td>515200.0</td><td>-265379.95</td><td>-50.65</td></tr><tr><td>Hyderabad</td><td>5061</td><td>224</td><td>580268.83</td><td>293538.0</td><td>35427.0</td><td>515200.0</td><td>-263896.17</td><td>-52.14</td></tr><tr><td>Mumbai</td><td>8973</td><td>224</td><td>1014023.42</td><td>520434.0</td><td>62811.0</td><td>515200.0</td><td>-84421.58</td><td>-9.41</td></tr></tbody></table>
+<h3>Break-Even Volume per Store-Night</h3>
+<table><thead><tr><th>scope</th><th>night_orders</th><th>store_nights</th><th>actual_orders_per_store_night</th><th>avg_variable_cm_current_inr</th><th>avg_variable_cm_paid_delivery_inr</th><th>breakeven_orders_current_per_sn</th><th>breakeven_orders_paid_deliv_per_sn</th><th>volume_gap_per_sn</th><th>volume_increase_needed_pct</th><th>total_cm_inr</th><th>cm_per_order_inr</th></tr></thead><tbody><tr><td>Overall Night</td><td>29343</td><td>896</td><td>32.75</td><td>48.71</td><td>61.99</td><td>47.2</td><td>37.1</td><td>14.5</td><td>44.2</td><td>-631513.43</td><td>-21.52</td></tr><tr><td>Bengaluru</td><td>10070</td><td>224</td><td>44.96</td><td>49.39</td><td>61.83</td><td>46.6</td><td>37.2</td><td>1.6</td><td>3.6</td><td>-17815.72</td><td>-1.77</td></tr><tr><td>Gurugram</td><td>5239</td><td>224</td><td>23.39</td><td>47.68</td><td>61.08</td><td>48.2</td><td>37.7</td><td>24.8</td><td>106.2</td><td>-265379.95</td><td>-50.65</td></tr><tr><td>Hyderabad</td><td>5061</td><td>224</td><td>22.59</td><td>49.65</td><td>63.28</td><td>46.3</td><td>36.3</td><td>23.7</td><td>105.0</td><td>-263896.17</td><td>-52.14</td></tr><tr><td>Mumbai</td><td>8973</td><td>224</td><td>40.06</td><td>48.01</td><td>61.93</td><td>47.9</td><td>37.1</td><td>7.9</td><td>19.6</td><td>-84421.58</td><td>-9.41</td></tr></tbody></table>
+<h3>Refund Accounting Sensitivity</h3>
+<table><thead><tr><th>accounting_basis</th><th>net_revenue_inr</th><th>total_costs_inr</th><th>contribution_margin_inr</th><th>cm_per_order_inr</th></tr></thead><tbody><tr><td>Cost Sheet Formula (0.22*(GMV-discount)+DeliveryFee)</td><td>3336581.57</td><td>3968095.0</td><td>-631513.43</td><td>-21.52</td></tr><tr><td>Net-GMV Margin Adjusted (0.22*(GMV-Refund-discount)+DeliveryFee)</td><td>3253201.95</td><td>3968095.0</td><td>-714893.05</td><td>-24.36</td></tr><tr><td>Full Refund Loss Charged to CM (NetRev - Full Refund)</td><td>2957583.29</td><td>3968095.0</td><td>-1010511.71</td><td>-34.44</td></tr></tbody></table>
+<h2>M3. All 12 Business Questions (DuckDB SQL &amp; Verified Answers)</h2>
+<table><thead><tr><th>question_id</th><th>business_question</th><th>answer</th><th>business_interpretation</th></tr></thead><tbody><tr><td>Q1</td><td>How many delivered orders are there after cleaning across all 16 weeks?</td><td>316,981 delivered orders</td><td>Across Weeks 1-16, Zippto fulfilled 316,981 valid customer-delivered orders after removing duplicates, QA test orders, cancellations, and refund rows.</td></tr><tr><td>Q2</td><td>What is the net GMV (GMV minus refunds) by city since launch? Rank cities.</td><td>#1 Bengaluru: INR 32,123,771.74 | #2 Mumbai: INR 29,164,027.49 | #3 Gurugram: INR 17,017,372.66 | #4 Hyderabad: INR 16,815,852.52</td><td>Bengaluru leads Net GMV since launch at INR 32,123,771.74 across 58,749 orders, followed by Mumbai.</td></tr><tr><td>Q3</td><td>What percentage of orders since launch are night orders?</td><td>16.89% (29,343 / 173,726)</td><td>Midnight deliveries (00:00-03:59 IST) account for 16.89% of post-launch order volume, showing meaningful demand but far lower scale than daytime.</td></tr><tr><td>Q4</td><td>What is the average order value (GMV) of night and day orders since launch?</td><td>Night: INR 475.08 | Day: INR 575.30</td><td>Night baskets are smaller than daytime baskets by INR 100.22 (-17.4%), compressing gross margin per order.</td></tr><tr><td>Q5</td><td>What is the on-time delivery percentage for night and day orders since launch?</td><td>Night: 80.31% | Day: 66.58%</td><td>Night on-time SLA (80.31%) outperforms daytime (66.58%) due to lighter traffic, meaning logistics speed is not the cause of night losses.</td></tr><tr><td>Q6</td><td>What is the contribution margin per order for night and day orders since launch?</td><td>Night: INR -21.52/order | Day: INR 97.17/order</td><td>Daytime operations generate INR 97.17 per order while night deliveries lose INR 21.52 per order (INR -631,513.43 total loss) due to lower AOV, free-delivery fee waivers, INR 58 rider cost, and INR 2,300/store-night fixed costs.</td></tr><tr><td>Q7</td><td>Which city has the most negative contribution margin per night order?</td><td>Hyderabad (INR -52.14/night order)</td><td>Hyderabad has the steepest night loss at INR -52.14 per order (total night loss INR -263,896.17) because fixed store-night costs spread over only 5,061 orders.</td></tr><tr><td>Q8</td><td>What percentage of customers with at least one night order placed two or more night orders?</td><td>85.72% (7,687 / 8,968 night customers)</td><td>Over two-thirds (85.72%) of night buyers reordered at night at least once, proving strong product-market fit among active night users despite poor unit economics.</td></tr><tr><td>Q9</td><td>What is the refund rate (refunded GMV as % of GMV) for night and day orders since launch?</td><td>Night: 2.72% | Day: 1.81%</td><td>Night refund rate (2.72% of GMV) is substantially higher than daytime (1.81%), further eroding net GMV and profitability.</td></tr><tr><td>Q10</td><td>How many duplicate order rows were removed?</td><td>3,702 duplicate rows removed (3,685 non-test, 17 test)</td><td>Dual ingestion between app and legacy_pos plus exact re-emissions created 3,702 duplicate order_id rows; removing them prevented ~1.1% revenue overstatement.</td></tr><tr><td>Q11</td><td>How many raw rows have timestamps stamped in UTC?</td><td>102,224 UTC rows (30.04% of 340,249 raw rows)</td><td>Nearly one-third (30.04%) of raw records came from legacy_pos in UTC; converting them +05:30 to IST was critical to avoid misclassifying daytime orders into 00:00-03:59 IST.</td></tr><tr><td>Q12</td><td>What is the night order frequency per assigned user for treatment and control groups, and what is the percentage lift?</td><td>Free Delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%</td><td>Free delivery lifted cumulative night order frequency by +14.85% on an ITT basis, though weekly tracking shows the lift decayed from +36.6% in Week 9 to ~0% by Week 16.</td></tr></tbody></table>
+<h3>Executable DuckDB SQL Queries (Q1–Q12)</h3>
+<p><strong>Q1. How many delivered orders are there after cleaning across all 16 weeks?</strong> — 316,981 delivered orders</p><pre>select
+    count(*) as delivered_orders_16_weeks
+from orders_delivered</pre>
+<p><strong>Q2. What is the net GMV (GMV minus refunds) by city since launch? Rank cities.</strong> — #1 Bengaluru: INR 32,123,771.74 | #2 Mumbai: INR 29,164,027.49 | #3 Gurugram: INR 17,017,372.66 | #4 Hyderabad: INR 16,815,852.52</p><pre>select
+    city,
+    count(*) as delivered_orders,
+    round(sum(gmv), 2) as gross_gmv_inr,
+    round(sum(refund_amount), 2) as refunds_inr,
+    round(sum(net_gmv), 2) as net_gmv_inr,
+    dense_rank() over (order by sum(net_gmv) desc) as city_rank
+from orders_delivered
+where since_launch = true
+group by city
+order by net_gmv_inr desc</pre>
+<p><strong>Q3. What percentage of orders since launch are night orders?</strong> — 16.89% (29,343 / 173,726)</p><pre>select
+    count(*) as total_orders_since_launch,
+    sum(case when is_night then 1 else 0 end) as night_orders_since_launch,
+    sum(case when not is_night then 1 else 0 end) as day_orders_since_launch,
+    round(100.0 * sum(case when is_night then 1 else 0 end) / count(*), 4) as night_order_share_pct
+from orders_delivered
+where since_launch = true</pre>
+<p><strong>Q4. What is the average order value (GMV) of night and day orders since launch?</strong> — Night: INR 475.08 | Day: INR 575.30</p><pre>select
+    day_or_night,
+    count(*) as delivered_orders,
+    round(avg(gmv), 2) as avg_order_value_gmv_inr,
+    round(avg(net_gmv), 2) as avg_net_gmv_inr
+from orders_delivered
+where since_launch = true
+group by day_or_night
+order by day_or_night desc</pre>
+<p><strong>Q5. What is the on-time delivery percentage for night and day orders since launch?</strong> — Night: 80.31% | Day: 66.58%</p><pre>select
+    day_or_night,
+    count(*) as delivered_orders,
+    sum(case when is_on_time then 1 else 0 end) as on_time_orders,
+    round(100.0 * avg(case when is_on_time then 1.0 else 0.0 end), 2) as on_time_pct,
+    round(avg(delivered_minutes), 2) as avg_delivered_minutes,
+    round(avg(promised_minutes), 2) as avg_promised_minutes
+from orders_delivered
+where since_launch = true
+group by day_or_night
+order by day_or_night desc</pre>
+<p><strong>Q6. What is the contribution margin per order for night and day orders since launch?</strong> — Night: INR -21.52/order | Day: INR 97.17/order</p><pre>with order_econ as (
+    select
+        day_or_night,
+        count(*) as delivered_orders,
+        sum(net_revenue) as total_net_revenue,
+        sum(rider_cost) as total_rider_cost,
+        sum(packaging_cost) as total_packaging_cost,
+        sum(variable_cm) as total_variable_cm
+    from orders_delivered
+    where since_launch = true
+    group by day_or_night
+),
+fixed_store_costs as (
+    select
+        &#x27;Night&#x27; as day_or_night,
+        count(*) as store_nights_count,
+        sum(store_night_cost) as total_night_store_cost
+    from store_nights
+)
+select
+    o.day_or_night,
+    o.delivered_orders,
+    round(o.total_net_revenue, 2) as total_net_revenue_inr,
+    round(o.total_rider_cost, 2) as total_rider_cost_inr,
+    round(o.total_packaging_cost, 2) as total_packaging_cost_inr,
+    round(coalesce(f.total_night_store_cost, 0.0), 2) as total_night_store_cost_inr,
+    round(o.total_variable_cm - coalesce(f.total_night_store_cost, 0.0), 2) as contribution_margin_inr,
+    round((o.total_variable_cm - coalesce(f.total_night_store_cost, 0.0)) / o.delivered_orders, 2) as cm_per_order_inr
+from order_econ o
+left join fixed_store_costs f
+    on o.day_or_night = f.day_or_night
+order by o.day_or_night desc</pre>
+<p><strong>Q7. Which city has the most negative contribution margin per night order?</strong> — Hyderabad (INR -52.14/night order)</p><pre>with city_night_orders as (
+    select
+        city,
+        count(*) as night_orders,
+        sum(net_revenue) as net_revenue_inr,
+        sum(rider_cost) as rider_cost_inr,
+        sum(packaging_cost) as packaging_cost_inr,
+        sum(variable_cm) as variable_cm_inr
+    from orders_delivered
+    where since_launch = true
+      and is_night = true
+    group by city
+),
+city_store_nights as (
+    select
+        city,
+        count(*) as store_nights,
+        sum(store_night_cost) as night_store_cost_inr
+    from store_nights
+    group by city
+)
+select
+    c.city,
+    c.night_orders,
+    s.store_nights,
+    round(c.variable_cm_inr - s.night_store_cost_inr, 2) as night_cm_inr,
+    round((c.variable_cm_inr - s.night_store_cost_inr) / c.night_orders, 2) as night_cm_per_order_inr
+from city_night_orders c
+join city_store_nights s
+    on c.city = s.city
+order by night_cm_per_order_inr asc</pre>
+<p><strong>Q8. What percentage of customers with at least one night order placed two or more night orders?</strong> — 85.72% (7,687 / 8,968 night customers)</p><pre>with customer_night_counts as (
+    select
+        customer_id,
+        count(*) as night_order_count
+    from orders_delivered
+    where since_launch = true
+      and is_night = true
+    group by customer_id
+)
+select
+    count(*) as night_customers,
+    sum(case when night_order_count &gt;= 2 then 1 else 0 end) as repeat_night_customers,
+    round(100.0 * sum(case when night_order_count &gt;= 2 then 1 else 0 end) / count(*), 2) as night_repeat_rate_pct
+from customer_night_counts</pre>
+<p><strong>Q9. What is the refund rate (refunded GMV as % of GMV) for night and day orders since launch?</strong> — Night: 2.72% | Day: 1.81%</p><pre>select
+    day_or_night,
+    count(*) as delivered_orders,
+    sum(case when is_refunded then 1 else 0 end) as refunded_orders,
+    round(sum(gmv), 2) as gross_gmv_inr,
+    round(sum(refund_amount), 2) as refunded_gmv_inr,
+    round(100.0 * sum(refund_amount) / sum(gmv), 2) as refund_rate_gmv_pct,
+    round(100.0 * sum(case when is_refunded then 1 else 0 end) / count(*), 2) as refunded_order_share_pct
+from orders_delivered
+where since_launch = true
+group by day_or_night
+order by day_or_night desc</pre>
+<p><strong>Q10. How many duplicate order rows were removed?</strong> — 3,702 duplicate rows removed (3,685 non-test, 17 test)</p><pre>with dedup as (
+    select
+        order_id,
+        cast(is_test as boolean) as is_test,
+        upper(trim(status)) as status,
+        row_number() over (
+            partition by order_id
+            order by source_system asc, created_at asc
+        ) as rn
+    from raw_orders
+)
+select
+    count(*) as total_duplicate_order_rows_removed,
+    sum(case when not is_test then 1 else 0 end) as non_test_duplicate_rows_removed,
+    sum(case when is_test then 1 else 0 end) as test_duplicate_rows_removed
+from dedup
+where rn &gt; 1</pre>
+<p><strong>Q11. How many raw rows have timestamps stamped in UTC?</strong> — 102,224 UTC rows (30.04% of 340,249 raw rows)</p><pre>select
+    count(*) as total_raw_rows,
+    sum(case when source_system = &#x27;legacy_pos&#x27; or created_at like &#x27;%Z&#x27; then 1 else 0 end) as utc_timestamp_rows,
+    round(100.0 * sum(case when source_system = &#x27;legacy_pos&#x27; or created_at like &#x27;%Z&#x27; then 1 else 0 end) / count(*), 2) as utc_share_pct
+from raw_orders</pre>
+<p><strong>Q12. What is the night order frequency per assigned user for treatment and control groups, and what is the percentage lift?</strong> — Free Delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%</p><pre>with user_night_orders as (
+    select
+        customer_id,
+        count(*) as night_orders
+    from orders_delivered
+    where since_launch = true
+      and is_night = true
+    group by customer_id
+),
+user_level as (
+    select
+        e.customer_id,
+        e.experiment_group,
+        coalesce(u.night_orders, 0) as night_orders
+    from experiment_assignment e
+    left join user_night_orders u
+        on e.customer_id = u.customer_id
+),
+group_stats as (
+    select
+        experiment_group,
+        count(*) as assigned_users,
+        sum(night_orders) as total_night_orders,
+        avg(night_orders * 1.0) as night_orders_per_user,
+        avg(case when night_orders &gt; 0 then 1.0 else 0.0 end) as night_conversion_rate
+    from user_level
+    group by experiment_group
+)
+select
+    experiment_group,
+    assigned_users,
+    total_night_orders,
+    round(night_orders_per_user, 6) as night_orders_per_user,
+    round(100.0 * night_conversion_rate, 2) as night_conversion_pct,
+    round(
+        100.0 * (
+            max(case when experiment_group = &#x27;free_delivery&#x27; then night_orders_per_user end) over ()
+            - max(case when experiment_group = &#x27;control&#x27; then night_orders_per_user end) over ()
+        ) / max(case when experiment_group = &#x27;control&#x27; then night_orders_per_user end) over (),
+        2
+    ) as lift_pct
+from group_stats
+order by experiment_group desc</pre>
+<h2>M4. Free-Delivery A/B Experiment Readout</h2>
+<h3>Randomization &amp; SRM Validation</h3>
+<table><thead><tr><th>check_name</th><th>treatment_value</th><th>control_value</th><th>difference</th><th>smd</th><th>test_used</th><th>p_value</th><th>balanced_at_alpha_0_05</th></tr></thead><tbody><tr><td>Sample Ratio Mismatch (50/50 split)</td><td>21098.0</td><td>20902.0</td><td>196.0</td><td>0.00233</td><td>Chi-square goodness-of-fit</td><td>0.3389</td><td>True</td></tr><tr><td>City Allocation Independence</td><td>2.4062</td><td>3.0</td><td>0.0</td><td>0.0</td><td>Chi-square independence</td><td>0.4925</td><td>True</td></tr><tr><td>Pre-Launch Orders / User (W1-W8)</td><td>3.4076</td><td>3.4141</td><td>-0.0065</td><td>-0.0021</td><td>Welch t-test</td><td>0.8257</td><td>True</td></tr><tr><td>Pre-Launch GMV / User (INR)</td><td>1961.7794</td><td>1972.9106</td><td>-11.1312</td><td>-0.0061</td><td>Welch t-test</td><td>0.5337</td><td>True</td></tr></tbody></table>
+<h3>Hypothesis Tests &amp; Bootstrap Confidence Intervals</h3>
+<table><thead><tr><th>metric</th><th>analysis_basis</th><th>treatment_mean</th><th>control_mean</th><th>relative_lift_pct</th><th>boot_ci95_low</th><th>boot_ci95_high</th><th>p_value</th><th>significant_0_05</th></tr></thead><tbody><tr><td>Night Conversion Rate (&gt;=1 night order)</td><td>ITT (42,000 assigned users)</td><td>0.2153</td><td>0.2118</td><td>1.67</td><td>-0.0043</td><td>0.0114</td><td>0.3772794577213917</td><td>False</td></tr><tr><td>Night Orders per Assigned User</td><td>ITT (42,000 assigned users)</td><td>0.7467</td><td>0.6501</td><td>14.85</td><td>0.0672</td><td>0.1263</td><td>1.6609750493178342e-10</td><td>True</td></tr><tr><td>Overall Post-Launch Orders per User</td><td>ITT (42,000 assigned users)</td><td>4.2006</td><td>4.0714</td><td>3.17</td><td>0.0616</td><td>0.1913</td><td>0.000115483729268</td><td>True</td></tr><tr><td>Night Gross GMV per Assigned User</td><td>ITT (42,000 assigned users)</td><td>355.0855</td><td>308.5141</td><td>15.1</td><td>32.5171</td><td>60.5356</td><td>3.473284514696809e-10</td><td>True</td></tr><tr><td>Night Variable CM per Assigned User</td><td>ITT (42,000 assigned users)</td><td>27.8211</td><td>40.2984</td><td>-30.96</td><td>-14.1488</td><td>-10.8339</td><td>5.50278393640362e-48</td><td>True</td></tr><tr><td>Night Repeat Rate (2+ night orders among buyers)</td><td>Conditional (Night buyers)</td><td>0.8811</td><td>0.8326</td><td>5.83</td><td>0.0341</td><td>0.063</td><td>5.1535937988794124e-11</td><td>True</td></tr><tr><td>Night Average Order Value (AOV)</td><td>Order-level (Night orders)</td><td>475.54</td><td>474.54</td><td>0.21</td><td>-4.19</td><td>6.18</td><td>0.7071809123366546</td><td>False</td></tr><tr><td>Night Order Refund Incidence (% orders refunded)</td><td>Order-level (Night orders)</td><td>0.0468</td><td>0.0456</td><td>2.84</td><td>-0.0035</td><td>0.0061</td><td>0.5987806648232531</td><td>False</td></tr><tr><td>Night Variable CM per Order</td><td>Order-level (Night orders)</td><td>37.26</td><td>61.99</td><td>-39.89</td><td>-25.86</td><td>-23.59</td><td>0.0</td><td>True</td></tr></tbody></table>
+<h3>Weekly Novelty Effect Decay (W9–W16)</h3>
+<table><thead><tr><th>week_num</th><th>week_label</th><th>treatment_orders</th><th>control_orders</th><th>treatment_orders_per_user</th><th>control_orders_per_user</th><th>abs_diff</th><th>relative_lift_pct</th><th>lift_ci95_low_pct</th><th>lift_ci95_high_pct</th><th>p_value</th><th>significant_0_05</th></tr></thead><tbody><tr><td>9</td><td>W09</td><td>2287</td><td>1659</td><td>0.1084</td><td>0.07937</td><td>0.02903</td><td>36.57</td><td>28.02</td><td>45.13</td><td>0.0</td><td>True</td></tr><tr><td>10</td><td>W10</td><td>2117</td><td>1649</td><td>0.10034</td><td>0.07889</td><td>0.02145</td><td>27.19</td><td>18.9</td><td>35.48</td><td>0.0</td><td>True</td></tr><tr><td>11</td><td>W11</td><td>2012</td><td>1779</td><td>0.09536</td><td>0.08511</td><td>0.01025</td><td>12.05</td><td>4.29</td><td>19.8</td><td>0.002333</td><td>True</td></tr><tr><td>12</td><td>W12</td><td>1908</td><td>1652</td><td>0.09044</td><td>0.07904</td><td>0.0114</td><td>14.42</td><td>6.47</td><td>22.38</td><td>0.000379</td><td>True</td></tr><tr><td>13</td><td>W13</td><td>1863</td><td>1675</td><td>0.0883</td><td>0.08014</td><td>0.00817</td><td>10.19</td><td>2.31</td><td>18.07</td><td>0.011233</td><td>True</td></tr><tr><td>14</td><td>W14</td><td>1934</td><td>1703</td><td>0.09167</td><td>0.08148</td><td>0.01019</td><td>12.51</td><td>4.68</td><td>20.34</td><td>0.001745</td><td>True</td></tr><tr><td>15</td><td>W15</td><td>1856</td><td>1711</td><td>0.08797</td><td>0.08186</td><td>0.00611</td><td>7.47</td><td>-0.37</td><td>15.31</td><td>0.061954</td><td>False</td></tr><tr><td>16</td><td>W16</td><td>1777</td><td>1761</td><td>0.08423</td><td>0.08425</td><td>-2e-05</td><td>-0.03</td><td>-7.5</td><td>7.44</td><td>0.993956</td><td>False</td></tr></tbody></table>
+<h2>Bonus Analyses (Cross-Shopping, 4-Week Forecast, Ask Night Owl)</h2>
+<h3>Do Night Customers Order More During the Day?</h3>
+<table><thead><tr><th>cohort</th><th>night_customers</th><th>non_night_customers</th><th>post_day_orders_night_cust</th><th>post_day_orders_non_night_cust</th><th>post_day_diff</th><th>post_day_p_value</th><th>pre_orders_night_cust</th><th>pre_orders_non_night_cust</th><th>pre_diff</th><th>pre_p_value</th></tr></thead><tbody><tr><td>All Customers (42,000)</td><td>8968</td><td>33032</td><td>3.4391</td><td>3.4373</td><td>0.0018</td><td>0.9602</td><td>3.4539</td><td>3.3991</td><td>0.0548</td><td>0.1302</td></tr><tr><td>Full-Tenure Cohort (Signup &lt;= 2026-08-03)</td><td>8968</td><td>33032</td><td>3.4391</td><td>3.4373</td><td>0.0018</td><td>0.9602</td><td>3.4539</td><td>3.3991</td><td>0.0548</td><td>0.1302</td></tr></tbody></table>
+<h3>4-Week Night Demand Forecast (Holt-Winters ETS)</h3>
+<table><thead><tr><th>model</th><th>train_days</th><th>test_days</th><th>mae</th><th>rmse</th><th>wape_pct</th></tr></thead><tbody><tr><td>Holt-Winters ETS</td><td>42</td><td>14</td><td>15.49</td><td>20.27</td><td>3.05</td></tr><tr><td>7-Day Moving Average</td><td>42</td><td>14</td><td>17.54</td><td>24.71</td><td>3.46</td></tr><tr><td>Seasonal Naive (t-7)</td><td>42</td><td>14</td><td>19.36</td><td>27.33</td><td>3.81</td></tr></tbody></table>
+<table><thead><tr><th>forecast_week</th><th>start_date</th><th>end_date</th><th>forecast_orders</th><th>ci80_low</th><th>ci80_high</th><th>ci95_low</th><th>ci95_high</th></tr></thead><tbody><tr><td>Forecast W1</td><td>2026-11-23</td><td>2026-11-29</td><td>3543.6</td><td>3355.3</td><td>3731.9</td><td>3255.6</td><td>3831.4</td></tr><tr><td>Forecast W2</td><td>2026-11-30</td><td>2026-12-06</td><td>3539.9</td><td>3342.4</td><td>3737.4</td><td>3237.8</td><td>3841.7</td></tr><tr><td>Forecast W3</td><td>2026-12-07</td><td>2026-12-13</td><td>3537.6</td><td>3331.3</td><td>3743.7</td><td>3222.1</td><td>3852.9</td></tr><tr><td>Forecast W4</td><td>2026-12-14</td><td>2026-12-20</td><td>3536.1</td><td>3321.5</td><td>3750.7</td><td>3207.8</td><td>3864.4</td></tr></tbody></table>
+<h2>M7. AI Judgment Report</h2>
+<p><strong>Where AI Helped:</strong> Pipeline scaffolding, DuckDB SQL authoring, statistical bootstrap/Holt-Winters modeling, Streamlit dashboard &amp; ReportLab PDF generation.<br/><strong>How Checked:</strong> Independent Pandas cross-check assertions against DuckDB SQL (`tests/test_metrics.py`), 10-test pytest suite, and 10-page Streamlit `AppTest`.<br/><strong>Genuine Mistakes Caught &amp; Fixed:</strong> (1) +6.0h refund timestamp offset causing 0% naive night refund rate—fixed via parent `order_id` join; (2) DuckDB `BinderException` on `created_at LIKE '%Z'`—fixed with `all_varchar=true` on `raw_orders`; (3) Missing `pandas` import in `p2`/`p3` dashboard modules.</p>
+</body></html>

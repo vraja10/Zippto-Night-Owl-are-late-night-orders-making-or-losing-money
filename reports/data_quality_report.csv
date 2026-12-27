@@ -1,0 +1,24 @@
+metric,value,notes
+Raw order rows (orders.csv),340249,Total rows ingested from raw orders file before cleaning.
+Raw UTC timestamp rows (legacy_pos),102224,Rows stamped in ISO-8601 UTC ('Z') requiring +05:30 IST conversion.
+Raw IST timestamp rows (app),238025,Rows already stamped in IST.
+City spelling corrections applied,102359,"Standardized Bombay/mumbai->Mumbai, Bangalore/BLR/bengaluru->Bengaluru, Gurgaon/gurugram->Gurugram, Hyd/hyderabad->Hyderabad."
+Exact identical raw duplicates,1133,Rows identical across all 15 raw columns before timestamp/city normalization.
+Duplicate order_id rows removed (total),3702,"Total duplicate order_id rows across raw dataset after UTC->IST & city standardization (3,461 delivered + 101 cancelled + 123 refund + 17 test)."
+Duplicate order_id rows removed (non-test),3685,"Non-test duplicate order_id rows across delivered, cancelled, and refund statuses."
+Test order rows removed (raw),917,Rows flagged is_test=True (C_TEST_QA synthetic QA traffic).
+Test orders removed (unique order_id),900,Unique test order IDs excluded from analytics.
+Refund rows identified (raw),10128,Negative GMV refund transactions (-R suffix).
+Refund transactions cleaned (unique),10005,Deduplicated refund rows linked 100% to delivered parent orders.
+Cancelled orders excluded (raw),8793,Orders with status=CANCELLED excluded from delivered metrics.
+Cancelled orders excluded (cleaned),8661,Unique non-test cancelled orders excluded.
+Invalid non-refund GMV <= 0,0,Validated zero invalid positive-order GMV records.
+Invalid discounts < 0,0,Validated zero negative discount values.
+Invalid delivery fees < 0,0,Validated zero negative delivery fees.
+Invalid refund GMV >= 0,0,Validated all refund GMV rows are strictly negative.
+Missing delivered_minutes on delivered,0,Validated zero missing delivery times on delivered orders.
+Unmatched refund parent orders,0,Verified every refund maps to a valid delivered parent order.
+Final cleaned delivered orders (16 weeks),316981,Final analytical order table across Weeks 1-16.
+Cleaned delivered day orders (since launch),144383,Delivered orders placed 04:00-23:59 IST from 2026-09-28 onwards.
+Cleaned delivered night orders (since launch),29343,Delivered orders placed 00:00-03:59 IST from 2026-09-28 onwards.
+Night store-nights evaluated (since launch),896,16 night-enabled stores x 56 launch nights.

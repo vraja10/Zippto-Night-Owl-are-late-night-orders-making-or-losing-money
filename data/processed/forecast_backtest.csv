@@ -1,0 +1,43 @@
+order_date,model,actual_orders,predicted_orders
+2026-11-09,Seasonal Naive (t-7),509,521.0
+2026-11-10,Seasonal Naive (t-7),522,525.0
+2026-11-11,Seasonal Naive (t-7),504,502.0
+2026-11-12,Seasonal Naive (t-7),510,522.0
+2026-11-13,Seasonal Naive (t-7),505,524.0
+2026-11-14,Seasonal Naive (t-7),524,529.0
+2026-11-15,Seasonal Naive (t-7),493,514.0
+2026-11-16,Seasonal Naive (t-7),499,521.0
+2026-11-17,Seasonal Naive (t-7),516,525.0
+2026-11-18,Seasonal Naive (t-7),551,502.0
+2026-11-19,Seasonal Naive (t-7),447,522.0
+2026-11-20,Seasonal Naive (t-7),516,524.0
+2026-11-21,Seasonal Naive (t-7),505,529.0
+2026-11-22,Seasonal Naive (t-7),504,514.0
+2026-11-09,7-Day Moving Average,509,519.57
+2026-11-10,7-Day Moving Average,522,519.57
+2026-11-11,7-Day Moving Average,504,519.57
+2026-11-12,7-Day Moving Average,510,519.57
+2026-11-13,7-Day Moving Average,505,519.57
+2026-11-14,7-Day Moving Average,524,519.57
+2026-11-15,7-Day Moving Average,493,519.57
+2026-11-16,7-Day Moving Average,499,519.57
+2026-11-17,7-Day Moving Average,516,519.57
+2026-11-18,7-Day Moving Average,551,519.57
+2026-11-19,7-Day Moving Average,447,519.57
+2026-11-20,7-Day Moving Average,516,519.57
+2026-11-21,7-Day Moving Average,505,519.57
+2026-11-22,7-Day Moving Average,504,519.57
+2026-11-09,Holt-Winters ETS,509,496.08
+2026-11-10,Holt-Winters ETS,522,510.39
+2026-11-11,Holt-Winters ETS,504,520.84
+2026-11-12,Holt-Winters ETS,510,500.01
+2026-11-13,Holt-Winters ETS,505,513.14
+2026-11-14,Holt-Winters ETS,524,505.82
+2026-11-15,Holt-Winters ETS,493,519.44
+2026-11-16,Holt-Winters ETS,499,494.79
+2026-11-17,Holt-Winters ETS,516,509.18
+2026-11-18,Holt-Winters ETS,551,519.72
+2026-11-19,Holt-Winters ETS,447,498.97
+2026-11-20,Holt-Winters ETS,516,512.17
+2026-11-21,Holt-Winters ETS,505,504.92
+2026-11-22,Holt-Winters ETS,504,518.6

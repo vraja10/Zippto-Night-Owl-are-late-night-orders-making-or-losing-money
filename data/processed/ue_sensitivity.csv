@@ -1,0 +1,4 @@
+accounting_basis,net_revenue_inr,total_costs_inr,contribution_margin_inr,cm_per_order_inr
+Cost Sheet Formula (0.22*(GMV-discount)+DeliveryFee),3336581.57,3968095.0,-631513.43,-21.52
+Net-GMV Margin Adjusted (0.22*(GMV-Refund-discount)+DeliveryFee),3253201.95,3968095.0,-714893.05,-24.36
+Full Refund Loss Charged to CM (NetRev - Full Refund),2957583.29,3968095.0,-1010511.71,-34.44

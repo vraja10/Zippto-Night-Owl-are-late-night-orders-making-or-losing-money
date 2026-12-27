@@ -1,0 +1,5 @@
+check_name,treatment_value,control_value,difference,smd,test_used,p_value,balanced_at_alpha_0_05
+Sample Ratio Mismatch (50/50 split),21098.0,20902.0,196.0,0.00233,Chi-square goodness-of-fit,0.3389,True
+City Allocation Independence,2.4062,3.0,0.0,0.0,Chi-square independence,0.4925,True
+Pre-Launch Orders / User (W1-W8),3.4076,3.4141,-0.0065,-0.0021,Welch t-test,0.8257,True
+Pre-Launch GMV / User (INR),1961.7794,1972.9106,-11.1312,-0.0061,Welch t-test,0.5337,True

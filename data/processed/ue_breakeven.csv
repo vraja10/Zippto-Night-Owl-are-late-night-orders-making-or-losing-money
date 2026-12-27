@@ -1,0 +1,6 @@
+scope,night_orders,store_nights,actual_orders_per_store_night,avg_variable_cm_current_inr,avg_variable_cm_paid_delivery_inr,breakeven_orders_current_per_sn,breakeven_orders_paid_deliv_per_sn,volume_gap_per_sn,volume_increase_needed_pct,total_cm_inr,cm_per_order_inr
+Overall Night,29343,896,32.75,48.71,61.99,47.2,37.1,14.5,44.2,-631513.43,-21.52
+Bengaluru,10070,224,44.96,49.39,61.83,46.6,37.2,1.6,3.6,-17815.72,-1.77
+Gurugram,5239,224,23.39,47.68,61.08,48.2,37.7,24.8,106.2,-265379.95,-50.65
+Hyderabad,5061,224,22.59,49.65,63.28,46.3,36.3,23.7,105.0,-263896.17,-52.14
+Mumbai,8973,224,40.06,48.01,61.93,47.9,37.1,7.9,19.6,-84421.58,-9.41

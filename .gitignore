@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large raw order file (>25 MB); cleaned Parquet & small dimension files are tracked for reproducible cloud deployment
+data/raw/orders.csv
+
+# Temporary outputs
+reports/_charts_tmp/
+*.log

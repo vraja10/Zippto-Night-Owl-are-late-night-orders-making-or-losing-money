@@ -21,6 +21,7 @@ from dashboard.pages import (
     p7_demand_forecasting,
     p8_ask_night_owl,
     p9_cfo_memo_and_ai,
+    p10_about_and_impact,
 )
 from src.config import PROCESSED_DIR
 from src.data_loader import load_cleaned_tables
@@ -134,6 +135,7 @@ def main() -> None:
                 "Ask Night Owl (Gen AI)",
                 "12 Business Questions (SQL)",
                 "CFO Memo & AI Judgment",
+                "About & Project Value",
             ],
         )
 
@@ -199,6 +201,8 @@ def main() -> None:
         render_sql_answers_page(data["business_answers"])
     elif page == "CFO Memo & AI Judgment":
         p9_cfo_memo_and_ai.render()
+    elif page == "About & Project Value":
+        p10_about_and_impact.render()
 
 
 if __name__ == "__main__":

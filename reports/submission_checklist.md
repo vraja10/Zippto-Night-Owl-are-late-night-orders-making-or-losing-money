@@ -7,7 +7,7 @@ Next, I'd end free delivery, pause Hyderabad and Gurugram night stores, and test
 
 ## Submission Deliverables Status
 - [x] **Cleaned Data & Reproducible Pipeline**: `src/data_cleaning.py`, `src/validation.py`, `scripts/run_pipeline.py`
-- [x] **All 12 DuckDB SQL Queries & Answers**: `sql/02_business_questions.sql`, `reports/business_answers.csv`
+- [x] **All 12 DuckDB SQL Queries & Answers**: `sql/02_business_questions.sql`, `reports/business_answers.md`
 - [x] **Unit Economics & Break-Even Model**: `src/unit_economics.py`, `sql/03_unit_economics.sql`
 - [x] **Complete A/B Experiment & Novelty Analysis**: `src/experiment_analysis.py`, `sql/04_experiment_analysis.sql`
 - [x] **4-Week Demand Forecasting & Cohort Analysis**: `src/forecasting.py`

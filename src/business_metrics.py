@@ -270,9 +270,42 @@ def compute_all_business_answers(
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
         REPORTS_DIR.mkdir(parents=True, exist_ok=True)
         answers_df.to_csv(PROCESSED_DIR / "business_answers.csv", index=False)
-        answers_df.to_csv(REPORTS_DIR / "business_answers.csv", index=False)
+        write_business_answers_markdown(answers_df, REPORTS_DIR / "business_answers.md")
 
     return answers_df
+
+
+def write_business_answers_markdown(answers_df: pd.DataFrame, out_path: Path) -> None:
+    """Export all 12 business questions, answers, and DuckDB SQL queries as a readable Markdown doc."""
+    lines = [
+        "# Zippto Night Owl — 12 Business Questions & Verified DuckDB SQL Answers",
+        "",
+        "## Consolidated Answer Table",
+        "",
+        "| ID | Business Question | Verified Answer |",
+        "|---|---|---|",
+    ]
+    for _, row in answers_df.iterrows():
+        q_txt = str(row["business_question"]).replace("|", "\\|")
+        a_txt = str(row["answer"]).replace("|", "\\|")
+        lines.append(f"| **{row['question_id']}** | {q_txt} | {a_txt} |")
+
+    lines.extend(["", "---", "", "## Detailed Breakdown (SQL, Methodology & Interpretation)", ""])
+    for _, row in answers_df.iterrows():
+        lines.extend([
+            f"### {row['question_id']}. {row['business_question']}",
+            f"- **Verified Answer:** {row['answer']}",
+            f"- **Business Interpretation:** {row['business_interpretation']}",
+            f"- **Calculation Methodology:** {row['calculation_methodology']}",
+            f"- **Assumptions:** {row['assumptions']}",
+            "",
+            "```sql",
+            str(row["sql_query"]),
+            "```",
+            "",
+        ])
+
+    out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":

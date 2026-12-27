@@ -180,6 +180,8 @@ def main() -> None:
             mime="text/csv",
             help="Downloads up to 50,000 filtered rows for lightweight browser export.",
         )
+        st.markdown("---")
+        st.markdown("**Author:** RAJA V (`@vraja10`)  \nRole: Data Analyst (Gen AI)")
 
     if page == "Executive Overview":
         p1_executive_overview.render(filtered_orders, filtered_sn)

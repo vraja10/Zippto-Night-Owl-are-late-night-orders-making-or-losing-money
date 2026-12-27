@@ -5,11 +5,23 @@ import plotly.express as px
 import streamlit as st
 
 from dashboard.components.theme import PALETTE, render_kpi_card, style_plotly
+from dashboard.pages import p10_about_and_impact
 from src.unit_economics import compute_pnl_summary
 
 
 def render(orders_df: pd.DataFrame, store_nights_df: pd.DataFrame) -> None:
-    """Render Executive Overview page with 9 KPIs and core performance charts."""
+    """Render Executive Overview page with 9 KPIs, core charts, and About Me tab."""
+    tab_exec, tab_about = st.tabs(["Executive KPIs & Trends", "About Me & Why This Platform Is Useful"])
+
+    with tab_about:
+        p10_about_and_impact.render()
+
+    with tab_exec:
+        _render_executive_tab(orders_df, store_nights_df)
+
+
+def _render_executive_tab(orders_df: pd.DataFrame, store_nights_df: pd.DataFrame) -> None:
+    """Render core executive overview KPIs and charts."""
     st.markdown(
         """
         <div class="hero-banner">
